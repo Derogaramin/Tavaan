@@ -1,0 +1,18 @@
+{
+  "id": "engine.persian-address",
+  "name": "Persian Address",
+  "persian_name": "آدرس فارسی",
+  "contract": "PersianAddressContract",
+  "number": 84,
+  "layer": 1,
+  "phase": 870,
+  "group": "persian-first",
+  "profile": ["shared", "full"],
+  "survival": "vital",
+  "depends_on": [],
+  "swappable": false,
+  "min_implementations": 1,
+  "audit_doc_prefix": "DOC-ENG-PA",
+  "audit_aspect_count": 17,
+  "version": "0.0.1"
+}

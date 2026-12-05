@@ -512,6 +512,41 @@ $fx->cleanupAll();
 check('cleanupAll ترتیب معکوس (B سپس A)', $log === ['teardown-B', 'teardown-A']);
 check('FixtureException code=11003', (new \Tavaan\Exception\Testing\FixtureException('x', 'r'))->getCode() === 11003);
 
+echo "=== موتور Persian Address (#۸۴، persian-first، حیاتی) ===\n";
+$pa = new \Tavaan\PersianFirst\PersianAddress\PersianAddress();
+$pa->register();
+$pa->boot();
+check('PersianAddress state=booted', $pa->state() === 'booted');
+check('PersianAddress layer=1', $pa->layer() === 1);
+check('PersianAddress group=persian-first', $pa->group() === 'persian-first');
+check('PersianAddress phase=870', $pa->bootstrapPhase() === 870);
+check('PersianAddress حیاتی', $pa->isVitalInSurvival() === true);
+check('provinceCount=۳۱', $pa->provinceCount() === 31);
+check('provinces شامل تهران', in_array('تهران', $pa->provinces(), true));
+check('provinces شامل البرز', in_array('البرز', $pa->provinces(), true));
+check('isValidProvince(تهران)', $pa->isValidProvince('تهران') === true);
+check('isValidProvince(غلط)', $pa->isValidProvince('غلط') === false);
+check('isValidProvince(يزد عربی→یزد)', $pa->isValidProvince('يزد') === true);
+check('isValidCity(تهران, ورامین)', $pa->isValidCity('تهران', 'ورامین') === true);
+check('isValidCity(تهران, شیراز) false', $pa->isValidCity('تهران', 'شیراز') === false);
+check('isValidCity(غلط, x) false', $pa->isValidCity('غلط', 'x') === false);
+check('cities(خراسان رضوی)[0]=مشهد', $pa->cities('خراسان رضوی')[0] === 'مشهد');
+$threwPa = false;
+try {
+    $pa->cities('غلط');
+} catch (\Tavaan\Exception\PersianFirst\PersianAddressException $e) {
+    $threwPa = true;
+}
+check('cities(غلط) → PersianAddressException', $threwPa);
+check('normalizeAddress ي/ك عربی', $pa->normalizeAddress('كيتب') === 'کیتب');
+$norm = $pa->normalizeAddress('كیاه خانه ها');
+check('normalizeAddress خانه ها → خانه‌ها (ZWNJ)', $norm === "کیاه خانه\u{200C}ها");
+check('normalizeAddress فشرده‌سازی فاصله', $pa->normalizeAddress('  سلام   دنیا  ') === 'سلام دنیا');
+check('extractPostalCode (ascii)', $pa->extractPostalCode('کد 1234567890 است') === '1234567890');
+check('extractPostalCode (فارسی)', $pa->extractPostalCode('کد ۱۲۳۴۵۶۷۸۹۰ است') === '1234567890');
+check('extractPostalCode (none) → null', $pa->extractPostalCode('بدون کد') === null);
+check('PersianAddressException code=10003', (new \Tavaan\Exception\PersianFirst\PersianAddressException('province', 'x'))->getCode() === 10003);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
