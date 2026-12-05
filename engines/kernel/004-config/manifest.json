@@ -1,0 +1,18 @@
+{
+  "id": "engine.config",
+  "name": "Config",
+  "persian_name": "پیکربندی",
+  "contract": "EngineContract",
+  "number": 4,
+  "layer": 1,
+  "phase": 30,
+  "group": "kernel",
+  "profile": ["shared", "full"],
+  "survival": "vital",
+  "depends_on": ["engine.environment"],
+  "swappable": false,
+  "min_implementations": 1,
+  "audit_doc_prefix": "DOC-ENG-CFG",
+  "audit_aspect_count": 17,
+  "version": "0.0.1"
+}
