@@ -35,13 +35,21 @@ CLASS = re.compile(r"^\s*(?:final\s+|abstract\s+|readonly\s+)*"
 
 
 def strip_comments_strings(code: str) -> str:
-    """حذف تقریبی رشته‌ها و کامنت‌ها برای شمارش تراز."""
-    code = re.sub(r"//[^\n]*", "", code)
-    code = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
-    code = re.sub(r"#[^\n]*", "", code)
-    code = re.sub(r"'(?:\\.|[^'\\])*'", "''", code)
-    code = re.sub(r'"(?:\\.|[^"\\])*"', '""', code)
-    return code
+    """حذف رشته‌ها و کامنت‌ها در یک پاس برای شمارش تراز.
+
+    رشته‌ها و کامنت‌ها با alternation در یک regex مچ می‌شوند تا یک `/*` درون
+    رشته (مثل `'/*.cache'`) به‌عنوان آغاز کامنت چندخطی تفسیر نشود و کد بین آن
+    و `*/` بعدی را اشتباه محو نکند. (ADR-011)
+    """
+    pattern = re.compile(
+        r"'(?:\\.|[^'\\])*'"        # single-quoted string
+        r'|"(?:\\.|[^"\\])*"'       # double-quoted string
+        r'|//[^\n]*'                # line comment //
+        r'|#[^\n]*'                 # line comment #
+        r'|/\*.*?\*/',              # block comment /* */
+        re.S,
+    )
+    return pattern.sub('', code)
 
 
 def check_php(path: str, issues: list) -> None:
