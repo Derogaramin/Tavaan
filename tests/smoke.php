@@ -100,6 +100,32 @@ check('allIds شامل ۵ موتور', count(array_intersect(
     $reader->allIds(),
 )) === 5);
 
+echo "=== موتور File (#۶) ===\n";
+$file = new \Tavaan\Io\File\File();
+$file->register();
+$file->boot();
+check('File state=booted', $file->state() === 'booted');
+check('File layer=1', $file->layer() === 1);
+check('File group=io', $file->group() === 'io');
+check('File phase=50', $file->bootstrapPhase() === 50);
+
+$tmpFile = sys_get_temp_dir() . '/tavaan_smoke_' . bin2hex(random_bytes(4)) . '.txt';
+$file->write($tmpFile, 'محتوای آزمون');
+check('write + read برابر', $file->read($tmpFile) === 'محتوای آزمون');
+check('exists=true', $file->exists($tmpFile) === true);
+check('size>0', $file->size($tmpFile) > 0);
+$file->delete($tmpFile);
+check('delete → exists=false', $file->exists($tmpFile) === false);
+
+$threwFile = false;
+try {
+    $file->read('/nonexistent/path/' . bin2hex(random_bytes(4)) . '.txt');
+} catch (\Tavaan\Exception\Io\FileNotFoundException $e) {
+    $threwFile = true;
+}
+check('read missing → FileNotFoundException', $threwFile);
+check('FileNotFoundException code=9001', (new \Tavaan\Exception\Io\FileNotFoundException('x'))->getCode() === 9001);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";

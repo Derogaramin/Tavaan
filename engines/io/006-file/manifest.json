@@ -1,0 +1,18 @@
+{
+  "id": "engine.file",
+  "name": "File",
+  "persian_name": "پرونده",
+  "contract": "EngineContract",
+  "number": 6,
+  "layer": 1,
+  "phase": 50,
+  "group": "io",
+  "profile": ["shared", "full"],
+  "survival": "vital",
+  "depends_on": ["engine.errorhandler"],
+  "swappable": false,
+  "min_implementations": 1,
+  "audit_doc_prefix": "DOC-ENG-FILE",
+  "audit_aspect_count": 17,
+  "version": "0.0.1"
+}
