@@ -393,6 +393,34 @@ check('fixHalfSpace(خانه ها)=خانه‌ها (ZWNJ)', $ps->fixHalfSpace('�
 check('fixHalfSpace(کتاب های) دارد ZWNJ', str_contains($ps->fixHalfSpace('کتاب های'), "\u{200C}"));
 check('cleanSpaces فشرده‌سازی', $ps->cleanSpaces('  سلام   دنیا  ') === 'سلام دنیا');
 
+echo "=== موتور Static Analyzer (#۸۹، code-quality) — اولین لایه-۲ ===\n";
+$sa = new \Tavaan\CodeQuality\StaticAnalyzer\StaticAnalyzer();
+$sa->register();
+$sa->boot();
+check('StaticAnalyzer state=booted', $sa->state() === 'booted');
+check('StaticAnalyzer layer=2', $sa->layer() === 2);
+check('StaticAnalyzer group=code-quality', $sa->group() === 'code-quality');
+check('StaticAnalyzer phase=1040', $sa->bootstrapPhase() === 1040);
+check('StaticAnalyzer غیرحیاتی', $sa->isVitalInSurvival() === false);
+check('StaticAnalyzer acceptsDependency(0)', $sa->acceptsDependency(0) === true);
+check('StaticAnalyzer acceptsDependency(1)', $sa->acceptsDependency(1) === true);
+$clean = "<?php declare(strict_types=1); \$x = 1 + 2; return \$x;";
+check('analyze کد تمیز → ۰ نقض', $sa->analyze($clean)->count() === 0);
+check('analyze eval → no-eval', $sa->analyze("<?php declare(strict_types=1); eval(\$c);")->rules()[0] === 'no-eval');
+check('analyze die → no-exit', $sa->analyze("<?php declare(strict_types=1); die(1);")->rules()[0] === 'no-exit');
+check('analyze var_dump → no-debug-func', $sa->analyze("<?php declare(strict_types=1); var_dump(\$x);")->rules()[0] === 'no-debug-func');
+check('analyze @ → no-suppression', $sa->analyze("<?php declare(strict_types=1); \$f = @file(\$x);")->rules()[0] === 'no-suppression');
+check('analyze بدون strict_types → strict-types', $sa->analyze("<?php \$x = 1;")->rules()[0] === 'strict-types');
+check('analyze نظر TODO → no-todo', $sa->analyze("<?php declare(strict_types=1); // TODO: fix\neval(\$c);")->count() === 2);
+$threwSA = false;
+try {
+    $sa->analyze('plain text no php');
+} catch (\Tavaan\Exception\CodeQuality\StaticAnalyzerException $e) {
+    $threwSA = true;
+}
+check('analyze ورودی غیر-PHP → StaticAnalyzerException', $threwSA);
+check('StaticAnalyzerException code=12001', (new \Tavaan\Exception\CodeQuality\StaticAnalyzerException('input', 'x'))->getCode() === 12001);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
