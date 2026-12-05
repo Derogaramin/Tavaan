@@ -581,6 +581,69 @@ try {
 check('analyze ورودی خالی → CodeStyleException', $threwCs);
 check('CodeStyleException code=12002', (new \Tavaan\Exception\CodeQuality\CodeStyleException('input', 'x'))->getCode() === 12002);
 
+echo "=== موتور Request (#۳۸، presentation، حیاتی، لایه-۱) ===\n";
+$rq = new \Tavaan\Presentation\Request\Request();
+$rq->register();
+$rq->boot();
+check('Request state=booted', $rq->state() === 'booted');
+check('Request layer=1', $rq->layer() === 1);
+check('Request group=presentation', $rq->group() === 'presentation');
+check('Request phase=500', $rq->bootstrapPhase() === 500);
+check('Request حیاتی', $rq->isVitalInSurvival() === true);
+$req = $rq->create('get', '/users/42?id=7&name=ali', ['id' => 7, 'name' => 'ali'], ['X-Test' => 'v']);
+check('create method نرمال‌سازی بزرگ', $req->method === 'GET');
+check('create path استخراج (بدون query)', $req->path() === '/users/42');
+check('query(id)', $req->query('id') === 7);
+check('query(missing) پیش‌فرض', $req->query('missing', 'D') === 'D');
+check('header حساس به حروف نیست', $req->header('x-test') === 'v');
+check('header missing پیش‌فرض', $req->header('nope', 'X') === 'X');
+$g = $rq->fromGlobals();
+check('fromGlobals fallback (GET /)', $g->method === 'GET' && $g->path() === '/');
+$threwRq = false;
+try {
+    $rq->create('', '/x');
+} catch (\Tavaan\Exception\Presentation\RequestException $e) {
+    $threwRq = true;
+}
+check('create متد خالی → RequestException', $threwRq);
+check('RequestException code=13001', (new \Tavaan\Exception\Presentation\RequestException('m', 'x'))->getCode() === 13001);
+
+echo "=== موتور Router (#۴۱، presentation، حیاتی، اولین depends_on واقعی) ===\n";
+$rt = new \Tavaan\Presentation\Router\Router();
+$rt->register();
+$rt->boot();
+check('Router state=booted', $rt->state() === 'booted');
+check('Router layer=2', $rt->layer() === 2);
+check('Router group=presentation', $rt->group() === 'presentation');
+check('Router phase=530', $rt->bootstrapPhase() === 530);
+check('Router حیاتی', $rt->isVitalInSurvival() === true);
+check('Router acceptsDependency(1) — Request لایه-۱', $rt->acceptsDependency(1) === true);
+// زنجیرهٔ واقعی Request → Router
+$rt->addRoute('GET', '/users/{id}', 'show_user');
+$rt->addRoute('POST', '/users', 'create_user');
+$rt->prefix('/admin', function (\Tavaan\Presentation\Router\Router $r): void {
+    $r->addRoute('GET', '/dashboard', 'admin_dash');
+});
+$m = $rt->dispatch($rq->create('GET', '/users/42?id=x'));
+check('dispatch مچ پارامتریک', $m->matched === true && $m->handler === 'show_user' && $m->params['id'] === '42');
+check('dispatch method/path', $m->method === 'GET' && $m->path === '/users/42');
+$m2 = $rt->dispatch($rq->create('POST', '/users'));
+check('dispatch POST مچ', $m2->matched === true && $m2->handler === 'create_user');
+$m3 = $rt->dispatch($rq->create('GET', '/admin/dashboard'));
+check('dispatch گروه‌بندی (/admin پیشوند)', $m3->matched === true && $m3->handler === 'admin_dash');
+$m4 = $rt->dispatch($rq->create('GET', '/nope'));
+check('dispatch بدون مچ', $m4->matched === false);
+$m5 = $rt->dispatch($rq->create('DELETE', '/users/42'));
+check('dispatch ناهماهنگی متد', $m5->matched === false);
+$threwRt = false;
+try {
+    $rt->addRoute('GET', '  ', 'x');
+} catch (\Tavaan\Exception\Presentation\RouteException $e) {
+    $threwRt = true;
+}
+check('addRoute الگوی خالی → RouteException', $threwRt);
+check('RouteException code=13002', (new \Tavaan\Exception\Presentation\RouteException('r', 'x'))->getCode() === 13002);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
