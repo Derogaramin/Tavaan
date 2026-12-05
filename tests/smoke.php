@@ -269,6 +269,36 @@ $fixedClock = new \Tavaan\Utility\Clock\Clock(1735689600);
 check('Clock ثابت timestamp=1735689600', $fixedClock->timestamp() === 1735689600);
 check('Clock ثابت now()->getTimestamp همان', $fixedClock->now()->getTimestamp() === 1735689600);
 
+echo "=== موتور PersianDate (#۷۷، persian-first) ===\n";
+$pd = new \Tavaan\Persian\PersianDate\PersianDate(new \Tavaan\Utility\Clock\Clock());
+$pd->register();
+$pd->boot();
+check('PersianDate state=booted', $pd->state() === 'booted');
+check('PersianDate layer=1', $pd->layer() === 1);
+check('PersianDate group=persian-first', $pd->group() === 'persian-first');
+check('PersianDate phase=800', $pd->bootstrapPhase() === 800);
+check('toJalali(2024,3,20)=[1403,1,1] نوروز ۱۴۰۳', $pd->toJalali(2024, 3, 20) === [1403, 1, 1]);
+check('toJalali(2025,3,21)=[1404,1,1] نوروز ۱۴۰۴', $pd->toJalali(2025, 3, 21) === [1404, 1, 1]);
+check('toGregorian(1403,1,1)=[2024,3,20]', $pd->toGregorian(1403, 1, 1) === [2024, 3, 20]);
+check('toGregorian(1404,1,1)=[2025,3,21]', $pd->toGregorian(1404, 1, 1) === [2025, 3, 21]);
+$rt = true;
+foreach ([[2024, 2, 29], [2024, 3, 20], [2025, 12, 5], [2023, 9, 1], [2000, 1, 1], [2026, 3, 21], [2021, 7, 15]] as $d) {
+    [$jy, $jm, $jd] = $pd->toJalali($d[0], $d[1], $d[2]);
+    [$gy, $gm, $gd] = $pd->toGregorian($jy, $jm, $jd);
+    if ([$gy, $gm, $gd] !== $d) { $rt = false; break; }
+}
+check('round-trip میلادی↔جلالی (۷ تاریخ شامل کبیسه)', $rt);
+check("format('Y/m/d')=1403/01/01", $pd->format('Y/m/d', 1710936000) === '1403/01/01');
+check("format('j F Y')=1 فروردین 1403", $pd->format('j F Y', 1710936000) === '1 فروردین 1403');
+$threwPD = false;
+try {
+    $pd->toJalali(2024, 13, 1);
+} catch (\Tavaan\Exception\PersianFirst\PersianDateException $e) {
+    $threwPD = true;
+}
+check('toJalali ماه نامعتبر → PersianDateException', $threwPD);
+check('PersianDateException code=10001', (new \Tavaan\Exception\PersianFirst\PersianDateException('month', '13'))->getCode() === 10001);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";

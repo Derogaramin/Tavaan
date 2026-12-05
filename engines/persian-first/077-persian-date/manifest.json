@@ -1,0 +1,18 @@
+{
+  "id": "engine.persian-date",
+  "name": "Persian Date",
+  "persian_name": "تقویم جلالی",
+  "contract": "PersianDateContract",
+  "number": 77,
+  "layer": 1,
+  "phase": 800,
+  "group": "persian-first",
+  "profile": ["shared", "full"],
+  "survival": "vital",
+  "depends_on": ["engine.clock"],
+  "swappable": false,
+  "min_implementations": 1,
+  "audit_doc_prefix": "DOC-ENG-PD",
+  "audit_aspect_count": 17,
+  "version": "0.0.1"
+}
