@@ -1,0 +1,18 @@
+{
+  "id": "engine.stream",
+  "name": "Stream",
+  "persian_name": "جریان",
+  "contract": "EngineContract",
+  "number": 7,
+  "layer": 1,
+  "phase": 55,
+  "group": "io",
+  "profile": ["shared", "full"],
+  "survival": "vital",
+  "depends_on": ["engine.errorhandler"],
+  "swappable": false,
+  "min_implementations": 1,
+  "audit_doc_prefix": "DOC-ENG-STR",
+  "audit_aspect_count": 17,
+  "version": "0.0.1"
+}

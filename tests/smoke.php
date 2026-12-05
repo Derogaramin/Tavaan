@@ -126,6 +126,33 @@ try {
 check('read missing → FileNotFoundException', $threwFile);
 check('FileNotFoundException code=9001', (new \Tavaan\Exception\Io\FileNotFoundException('x'))->getCode() === 9001);
 
+echo "=== موتور Stream (#۷) ===\n";
+$stream = new \Tavaan\Io\Stream\Stream();
+$stream->register();
+$stream->boot();
+check('Stream state=booted', $stream->state() === 'booted');
+check('Stream phase=55', $stream->bootstrapPhase() === 55);
+
+$tmpStream = sys_get_temp_dir() . '/tavaan_stream_' . bin2hex(random_bytes(4)) . '.txt';
+$w = $stream->open($tmpStream, 'wb');
+check('open(wb) → StreamHandle', $w instanceof \Tavaan\Io\Stream\StreamHandle);
+check('write برمی‌گرداند تعداد بایت', $w->write('خط اول' . "\n" . 'خط دوم') > 0);
+$w->close();
+
+$r = $stream->open($tmpStream, 'rb');
+$content = $r->read(1024);
+check('read محتوای نوشته‌شده', str_contains($content, 'خط اول') && str_contains($content, 'خط دوم'));
+$r->close();
+@unlink($tmpStream);
+
+$threwStream = false;
+try {
+    $stream->open('/nonexistent/' . bin2hex(random_bytes(4)) . '.txt', 'rb');
+} catch (\Tavaan\Exception\Io\FileNotFoundException $e) {
+    $threwStream = true;
+}
+check('open missing → FileNotFoundException', $threwStream);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
