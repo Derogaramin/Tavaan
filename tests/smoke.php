@@ -324,6 +324,37 @@ try {
 check('parseInt بی‌رقم → PersianNumberException', $threwPN);
 check('PersianNumberException code=10002', (new \Tavaan\Exception\PersianFirst\PersianNumberException('input', 'x'))->getCode() === 10002);
 
+echo "=== موتور Persian Validation (#۸۰، persian-first) ===\n";
+$pv = new \Tavaan\Persian\PersianValidation\PersianValidation($pn);
+$pv->register();
+$pv->boot();
+check('PersianValidation state=booted', $pv->state() === 'booted');
+check('PersianValidation layer=1', $pv->layer() === 1);
+check('PersianValidation group=persian-first', $pv->group() === 'persian-first');
+check('PersianValidation phase=830', $pv->bootstrapPhase() === 830);
+check('PersianValidation acceptsDependency(0)=true', $pv->acceptsDependency(0) === true);
+// کد ملی (1234567891 = body 123456789 + checksum 1)
+check('nationalCode("1234567891") معتبر', $pv->nationalCode('1234567891') === true);
+check('nationalCode("1234567890") نامعتبر (checksum نادرست)', $pv->nationalCode('1234567890') === false);
+check('nationalCode("0000000000") نامعتبر (یکسان)', $pv->nationalCode('0000000000') === false);
+check('nationalCode فارسی معتبر', $pv->nationalCode($pn->toPersianDigits('1234567891')) === true);
+// شبا (IRIBAN mod-97)
+check('iban("IR490000000000000000000000") معتبر', $pv->iban('IR490000000000000000000000') === true);
+check('iban("IR000000000000000000000000") نامعتبر', $pv->iban('IR000000000000000000000000') === false);
+check('iban با فاصله/خط‌تیره معتبر', $pv->iban('IR49 0000-0000 0000 0000 0000 00') === true);
+// کارت بانکی (Luhn)
+check('cardNumber("4111111111111111") معتبر (Luhn)', $pv->cardNumber('4111111111111111') === true);
+check('cardNumber("4111111111111112") نامعتبر', $pv->cardNumber('4111111111111112') === false);
+check('cardNumber ۱۵ رقمی نامعتبر', $pv->cardNumber('411111111111111') === false);
+// کد پستی
+check('postalCode("1234567890") معتبر', $pv->postalCode('1234567890') === true);
+check('postalCode("1111111111") نامعتبر (یکسان)', $pv->postalCode('1111111111') === false);
+check('postalCode("12345") نامعتبر (کوتاه)', $pv->postalCode('12345') === false);
+// موبایل
+check('mobile("09123456789") معتبر', $pv->mobile('09123456789') === true);
+check('mobile("+989123456789") معتبر', $pv->mobile('+989123456789') === true);
+check('mobile("0912345678") نامعتبر (کوتاه)', $pv->mobile('0912345678') === false);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
