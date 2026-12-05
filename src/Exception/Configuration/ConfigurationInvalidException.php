@@ -12,6 +12,6 @@ final class ConfigurationInvalidException extends ConfigurationException
 {
     public function __construct(string $key, string $reason, ?\Throwable $previous = null)
     {
-        parent::__construct("خطای پیکربندی در «${key}»: ${reason}", 6001, $previous);
+        parent::__construct("خطای پیکربندی در «{$key}»: {$reason}", 6001, $previous);
     }
 }

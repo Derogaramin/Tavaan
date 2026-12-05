@@ -12,6 +12,6 @@ final class EngineBootException extends EngineException
 {
     public function __construct(string $engineId, string $reason, ?\Throwable $previous = null)
     {
-        parent::__construct("خطا در راه‌اندازی موتور «${engineId}»: ${reason}", 1002, $previous);
+        parent::__construct("خطا در راه‌اندازی موتور «{$engineId}»: {$reason}", 1002, $previous);
     }
 }

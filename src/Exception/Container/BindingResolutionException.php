@@ -12,6 +12,6 @@ final class BindingResolutionException extends ContainerException
 {
     public function __construct(string $id, string $reason, ?\Throwable $previous = null)
     {
-        parent::__construct("خطا در تحلیل اتصال «${id}»: ${reason}", 2003, $previous);
+        parent::__construct("خطا در تحلیل اتصال «{$id}»: {$reason}", 2003, $previous);
     }
 }

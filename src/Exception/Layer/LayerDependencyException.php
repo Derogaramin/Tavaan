@@ -12,6 +12,6 @@ final class LayerDependencyException extends LayerException
 {
     public function __construct(string $source, string $target, ?\Throwable $previous = null)
     {
-        parent::__construct("وابستگی لایه‌ای غیرمجاز از «${source}» به «${target}».", 3003, $previous);
+        parent::__construct("وابستگی لایه‌ای غیرمجاز از «{$source}» به «{$target}».", 3003, $previous);
     }
 }

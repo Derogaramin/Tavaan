@@ -12,6 +12,6 @@ final class PhaseViolationException extends PhaseException
 {
     public function __construct(string $engineId, int $phase, int $maxDepPhase, ?\Throwable $previous = null)
     {
-        parent::__construct("نقض فاز: فاز موتور «${engineId}» (${phase}) باید بزرگ‌تر از بیشینهٔ فاز وابستگی‌ها (${maxDepPhase}) باشد.", 4001, $previous);
+        parent::__construct("نقض فاز: فاز موتور «{$engineId}» ({$phase}) باید بزرگ‌تر از بیشینهٔ فاز وابستگی‌ها ({$maxDepPhase}) باشد.", 4001, $previous);
     }
 }

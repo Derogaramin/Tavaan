@@ -12,6 +12,6 @@ final class LayerCycleException extends LayerException
 {
     public function __construct(string $cyclePath, ?\Throwable $previous = null)
     {
-        parent::__construct("چرخهٔ وابستگی لایه‌ای: ${cyclePath}", 3002, $previous);
+        parent::__construct("چرخهٔ وابستگی لایه‌ای: {$cyclePath}", 3002, $previous);
     }
 }

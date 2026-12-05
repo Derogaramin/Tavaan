@@ -12,6 +12,6 @@ final class BindingInstantiationException extends ContainerException
 {
     public function __construct(string $id, string $reason, ?\Throwable $previous = null)
     {
-        parent::__construct("خطا در نمونه‌سازی «${id}»: ${reason}", 2004, $previous);
+        parent::__construct("خطا در نمونه‌سازی «{$id}»: {$reason}", 2004, $previous);
     }
 }

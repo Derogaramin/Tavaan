@@ -12,6 +12,6 @@ final class BindingCycleException extends ContainerException
 {
     public function __construct(string $cyclePath, ?\Throwable $previous = null)
     {
-        parent::__construct("چرخهٔ وابستگی در اتصال‌ها: ${cyclePath}", 2002, $previous);
+        parent::__construct("چرخهٔ وابستگی در اتصال‌ها: {$cyclePath}", 2002, $previous);
     }
 }

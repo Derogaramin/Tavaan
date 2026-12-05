@@ -12,6 +12,6 @@ final class BindingNotFoundException extends ContainerException
 {
     public function __construct(string $id, ?\Throwable $previous = null)
     {
-        parent::__construct("اتصالی با شناسهٔ «${id}» در ظرف یافت نشد.", 2001, $previous);
+        parent::__construct("اتصالی با شناسهٔ «{$id}» در ظرف یافت نشد.", 2001, $previous);
     }
 }

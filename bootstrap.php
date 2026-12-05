@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @see ADR-007 (بارگذار بومی و راه‌حل مرغ-تخم‌مرغ)
  */
 
-$base = dirname(__DIR__) . '/src';
+$base = __DIR__ . '/src';
 
 // --- پایه‌های مستقیم (پیش از بارگذار) ---
 require_once $base . '/Exception/TavaanException.php';

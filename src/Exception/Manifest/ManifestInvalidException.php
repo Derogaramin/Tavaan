@@ -12,6 +12,6 @@ final class ManifestInvalidException extends ManifestException
 {
     public function __construct(string $id, string $reason, ?\Throwable $previous = null)
     {
-        parent::__construct("مانیفست «${id}» نامعتبر است: ${reason}", 5002, $previous);
+        parent::__construct("مانیفست «{$id}» نامعتبر است: {$reason}", 5002, $previous);
     }
 }

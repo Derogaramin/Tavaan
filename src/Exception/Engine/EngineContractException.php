@@ -12,6 +12,6 @@ final class EngineContractException extends EngineException
 {
     public function __construct(string $engineId, string $contract, ?\Throwable $previous = null)
     {
-        parent::__construct("موتور «${engineId}» قرارداد «${contract}» را نقض کرد.", 1005, $previous);
+        parent::__construct("موتور «{$engineId}» قرارداد «{$contract}» را نقض کرد.", 1005, $previous);
     }
 }

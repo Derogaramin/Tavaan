@@ -12,6 +12,6 @@ final class EngineShutdownException extends EngineException
 {
     public function __construct(string $engineId, string $reason, ?\Throwable $previous = null)
     {
-        parent::__construct("خطا در خاموش‌سازی موتور «${engineId}»: ${reason}", 1003, $previous);
+        parent::__construct("خطا در خاموش‌سازی موتور «{$engineId}»: {$reason}", 1003, $previous);
     }
 }

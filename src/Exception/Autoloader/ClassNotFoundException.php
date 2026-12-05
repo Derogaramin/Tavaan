@@ -12,6 +12,6 @@ final class ClassNotFoundException extends AutoloaderException
 {
     public function __construct(string $className, ?\Throwable $previous = null)
     {
-        parent::__construct("کلاس «${className}» یافت نشد.", 7002, $previous);
+        parent::__construct("کلاس «{$className}» یافت نشد.", 7002, $previous);
     }
 }

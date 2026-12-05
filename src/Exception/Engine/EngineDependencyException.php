@@ -12,6 +12,6 @@ final class EngineDependencyException extends EngineException
 {
     public function __construct(string $engineId, string $dependencyId, ?\Throwable $previous = null)
     {
-        parent::__construct("موتور «${engineId}» به «${dependencyId}» وابسته است اما آن آماده نیست.", 1004, $previous);
+        parent::__construct("موتور «{$engineId}» به «{$dependencyId}» وابسته است اما آن آماده نیست.", 1004, $previous);
     }
 }

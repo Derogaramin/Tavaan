@@ -12,6 +12,6 @@ final class PhaseOrderException extends PhaseException
 {
     public function __construct(string $engineId, string $dependencyId, ?\Throwable $previous = null)
     {
-        parent::__construct("نقض ترتیب بوت: «${engineId}» پیش از وابستگی «${dependencyId}» راه‌اندازی شد.", 4002, $previous);
+        parent::__construct("نقض ترتیب بوت: «{$engineId}» پیش از وابستگی «{$dependencyId}» راه‌اندازی شد.", 4002, $previous);
     }
 }

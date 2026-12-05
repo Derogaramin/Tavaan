@@ -12,6 +12,6 @@ final class RuntimeErrorException extends RuntimeException
 {
     public function __construct(int $errno, string $errstr, string $errfile, int $errline, ?\Throwable $previous = null)
     {
-        parent::__construct("خطای PHP (${errno}) در «${errfile}:${errline}»: ${errstr}", 8001, $previous);
+        parent::__construct("خطای PHP ({$errno}) در «{$errfile}:{$errline}»: {$errstr}", 8001, $previous);
     }
 }
