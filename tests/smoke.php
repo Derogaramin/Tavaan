@@ -1,0 +1,107 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * آزمون دودی بومی هستهٔ Tavaan — بدون PHPUnit (اصل بدون‌وابستگی).
+ *
+ * راستی‌آزمایی زمان‌اجرایی: حالت موتورها، Container DI، استثناها، مانیفست.
+ * اجرا: php tests/smoke.php
+ */
+
+$container = require __DIR__ . '/../bootstrap.php';
+
+$pass = 0;
+$fail = 0;
+$failures = [];
+
+function check(string $label, bool $cond): void
+{
+    global $pass, $fail, $failures;
+    if ($cond) {
+        echo "  ✓ {$label}\n";
+        $pass++;
+    } else {
+        echo "  ✗ {$label}\n";
+        $fail++;
+        $failures[] = $label;
+    }
+}
+
+echo "=== حالت موتورهای هسته (باید booted و سالم باشند) ===\n";
+$engines = [
+    'ErrorHandler' => $container->get('engine.errorhandler'),
+    'Autoloader' => $container->get('engine.autoloader'),
+    'Environment' => $container->get('engine.environment'),
+    'Config' => $container->get('engine.config'),
+    'Container' => $container->get('engine.container'),
+];
+foreach ($engines as $name => $engine) {
+    check("{$name} state=booted", $engine->state() === 'booted');
+    check("{$name} isHealthy=true", $engine->isHealthy());
+}
+
+echo "=== قراردادهای جانبی موتورها ===\n";
+$errorHandler = $engines['ErrorHandler'];
+$autoloader = $engines['Autoloader'];
+check('ErrorHandler layer=0', $errorHandler->layer() === 0);
+check('ErrorHandler phase=0', $errorHandler->bootstrapPhase() === 0);
+check('ErrorHandler group=kernel', $errorHandler->group() === 'kernel');
+check('Autoloader layer=0', $autoloader->layer() === 0);
+check('Autoloader phase=10', $autoloader->bootstrapPhase() === 10);
+check('Container layer=0', $engines['Container']->layer() === 0);
+check('Config layer=1', $engines['Config']->layer() === 1);
+check('Config acceptsDependency(0)=true', $engines['Config']->acceptsDependency(0) === true);
+check('Config acceptsDependency(1)=false', $engines['Config']->acceptsDependency(1) === false);
+
+echo "=== Container DI ===\n";
+$container->bind('greeting', fn ($c) => 'سلام از Tavaan');
+check('bind closure + get', $container->get('greeting') === 'سلام از Tavaan');
+check('singleton (دومین get همان مقدار)', $container->get('greeting') === 'سلام از Tavaan');
+
+$container->bind('obj', \stdClass::class);
+check('bind classname + get instanceof stdClass', $container->get('obj') instanceof \stdClass);
+
+check('has(greeting)=true', $container->has('greeting') === true);
+check('has(missing)=false', $container->has('nope-nope') === false);
+
+$threw = false;
+try {
+    $container->get('nope-nope');
+} catch (\Tavaan\Exception\Container\BindingNotFoundException $e) {
+    $threw = true;
+}
+check('get missing → BindingNotFoundException', $threw);
+
+echo "=== Environment ===\n";
+$env = $engines['Environment'];
+check('env has(PATH)=true', $env->has('PATH') === true);
+check('env get(PATH) غیرتهی', $env->get('PATH') !== null && $env->get('PATH') !== '');
+
+echo "=== استثناها ===\n";
+$ex = new \Tavaan\Exception\Engine\EngineStateException('engine.x', 'new', 'booted');
+check('EngineStateException code=1001', $ex->getCode() === 1001);
+check('استثنا instanceof TavaanException', $ex instanceof \Tavaan\Exception\TavaanException);
+check('پیام شامل شناسهٔ فارسی', str_contains($ex->getMessage(), 'engine.x'));
+
+$cfg = new \Tavaan\Exception\Configuration\ConfigurationInvalidException('app.debug', 'نبود فایل');
+check('ConfigurationInvalidException code=6001', $cfg->getCode() === 6001);
+
+echo "=== مانیفست ===\n";
+$reader = new \Tavaan\Manifest\Reader(__DIR__ . '/../engines');
+$m = $reader->readById('engine.autoloader');
+check('manifest id=engine.autoloader', $m->id === 'engine.autoloader');
+check('manifest version=0.0.1', $m->version === '0.0.1');
+check('manifest layer=0', $m->layer === 0);
+check('manifest phase=10', $m->phase === 10);
+$checker = new \Tavaan\Manifest\Check();
+check('manifest معتبر (Check)', $checker->isValid($m, $reader) === true);
+check('allIds شامل ۵ موتور', count(array_intersect(
+    ['engine.errorhandler', 'engine.autoloader', 'engine.environment', 'engine.config', 'engine.container'],
+    $reader->allIds(),
+)) === 5);
+
+echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
+if ($fail > 0) {
+    echo "شکست‌ها: " . implode('، ', $failures) . "\n";
+}
+exit($fail > 0 ? 1 : 0);
