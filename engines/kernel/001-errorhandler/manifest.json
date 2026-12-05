@@ -1,0 +1,18 @@
+{
+  "id": "engine.errorhandler",
+  "name": "ErrorHandler",
+  "persian_name": "مدیریت خطا",
+  "contract": "EngineContract",
+  "number": 1,
+  "layer": 0,
+  "phase": 0,
+  "group": "kernel",
+  "profile": ["shared", "full"],
+  "survival": "vital",
+  "depends_on": [],
+  "swappable": false,
+  "min_implementations": 1,
+  "audit_doc_prefix": "DOC-ENG-ERR",
+  "audit_aspect_count": 17,
+  "version": "0.0.1"
+}
