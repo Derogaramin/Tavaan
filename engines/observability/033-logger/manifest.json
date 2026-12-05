@@ -1,0 +1,18 @@
+{
+  "id": "engine.logger",
+  "name": "Logger",
+  "persian_name": "ثبت‌گر",
+  "contract": "LoggerContract",
+  "number": 33,
+  "layer": 1,
+  "phase": 450,
+  "group": "observability",
+  "profile": ["shared", "full"],
+  "survival": "vital",
+  "depends_on": ["engine.errorhandler"],
+  "swappable": true,
+  "min_implementations": 2,
+  "audit_doc_prefix": "DOC-ENG-LOG",
+  "audit_aspect_count": 17,
+  "version": "0.0.1"
+}

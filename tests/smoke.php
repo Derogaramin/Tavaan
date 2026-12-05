@@ -153,6 +153,26 @@ try {
 }
 check('open missing → FileNotFoundException', $threwStream);
 
+echo "=== موتور Logger (#۳۳، observability) ===\n";
+$logPath = sys_get_temp_dir() . '/tavaan_log_' . bin2hex(random_bytes(4)) . '.log';
+$logger = new \Tavaan\Observability\Logger\Logger($logPath, \Tavaan\Observability\Logger\LoggerContract::LEVEL_INFO);
+$logger->register();
+$logger->boot();
+check('Logger state=booted', $logger->state() === 'booted');
+check('Logger layer=1', $logger->layer() === 1);
+check('Logger group=observability', $logger->group() === 'observability');
+check('Logger phase=450', $logger->bootstrapPhase() === 450);
+check('Logger swappable manifest معتبر', $checker->isValid($reader->readById('engine.logger'), $reader) === true);
+
+$logger->debug('این باید فیلتر شود', ['user' => 'debug-user']);
+$logger->info('کاربر وارد شد', ['user' => 'امین']);
+$logger->error('خطای آزمون {user}', ['user' => 'سارا']);
+$logContent = @file_get_contents($logPath);
+check('info در لاگ ثبت شد', str_contains($logContent, 'کاربر وارد شد'));
+check('error با جایگزینی زمینه', str_contains($logContent, 'خطای آزمون سارا'));
+check('debug فیلتر شد (minLevel=info)', !str_contains($logContent, 'فیلتر شود'));
+@unlink($logPath);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
