@@ -1,0 +1,18 @@
+{
+  "id": "engine.fixture",
+  "name": "Fixture",
+  "persian_name": "فیچر",
+  "contract": "FixtureContract",
+  "number": 88,
+  "layer": 1,
+  "phase": 1030,
+  "group": "testing",
+  "profile": ["shared", "full"],
+  "survival": "non-vital",
+  "depends_on": [],
+  "swappable": false,
+  "min_implementations": 1,
+  "audit_doc_prefix": "DOC-ENG-FX",
+  "audit_aspect_count": 17,
+  "version": "0.0.1"
+}

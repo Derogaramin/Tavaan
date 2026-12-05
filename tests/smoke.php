@@ -457,6 +457,61 @@ try {
 check('strict بدون stub → MockException', $threwMock);
 check('MockException code=11002', (new \Tavaan\Exception\Testing\MockException('unknown', 'بدون stub'))->getCode() === 11002);
 
+echo "=== موتور Fixture (#۸۸، testing) — تکمیل سهرگانهٔ آزمون ===\n";
+$fx = new \Tavaan\Testing\Fixture\Fixture();
+$fx->register();
+$fx->boot();
+check('Fixture state=booted', $fx->state() === 'booted');
+check('Fixture layer=1', $fx->layer() === 1);
+check('Fixture group=testing', $fx->group() === 'testing');
+check('Fixture phase=1030', $fx->bootstrapPhase() === 1030);
+check('Fixture غیرحیاتی', $fx->isVitalInSurvival() === false);
+// ثبت + فعال‌سازی + teardown
+$torn = null;
+$fx->registerFixture('user', fn() => ['id' => 7, 'name' => 'امین'], function ($d) use (&$torn) { $torn = $d; });
+check('has(user)=true', $fx->has('user') === true);
+check('has(missing)=false', $fx->has('missing') === false);
+check('activate → داده', $fx->activate('user') === ['id' => 7, 'name' => 'امین']);
+check('data بازخوانی', $fx->data('user')['id'] === 7);
+// double-activate → استثنا
+$threwFx = false;
+try {
+    $fx->activate('user');
+} catch (\Tavaan\Exception\Testing\FixtureException $e) {
+    $threwFx = true;
+}
+check('activate ازقبل فعال → FixtureException', $threwFx);
+// activate نام ناشناخته → استثنا
+$threwFx2 = false;
+try {
+    $fx->activate('ghost');
+} catch (\Tavaan\Exception\Testing\FixtureException $e) {
+    $threwFx2 = true;
+}
+check('activate نام ناشناخته → FixtureException', $threwFx2);
+// data روی فیچر فعال‌نشده → استثنا
+$fx->registerFixture('lazy', fn() => 1);
+$threwFx3 = false;
+try {
+    $fx->data('lazy');
+} catch (\Tavaan\Exception\Testing\FixtureException $e) {
+    $threwFx3 = true;
+}
+check('data روی غیرفعال → FixtureException', $threwFx3);
+// cleanup اجرای teardown + idempotent
+$fx->cleanup('user');
+check('cleanup اجرای teardown با داده', $torn === ['id' => 7, 'name' => 'امین']);
+$fx->cleanup('user'); // idempotent، بدون استثنا
+// cleanupAll با ترتیب معکوس
+$log = [];
+$fx->registerFixture('a', fn() => 'A', function ($d) use (&$log) { $log[] = "teardown-$d"; });
+$fx->registerFixture('b', fn() => 'B', function ($d) use (&$log) { $log[] = "teardown-$d"; });
+$fx->activate('a');
+$fx->activate('b');
+$fx->cleanupAll();
+check('cleanupAll ترتیب معکوس (B سپس A)', $log === ['teardown-B', 'teardown-A']);
+check('FixtureException code=11003', (new \Tavaan\Exception\Testing\FixtureException('x', 'r'))->getCode() === 11003);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
