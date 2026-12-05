@@ -377,6 +377,22 @@ check('TestRunner شکست ادعا مهار شد', str_contains($r['failures'][
 check('TestRunner استثنای خارج از ادعا مهار شد', str_contains($r['failures'][0] . $r['failures'][1], 'استثنای-خارج-از-ادعا'));
 check('AssertionFailedException code=11001', (new \Tavaan\Exception\Testing\AssertionFailedException('assertTrue', 'x'))->getCode() === 11001);
 
+echo "=== موتور Persian String (#۷۹، persian-first) ===\n";
+$ps = new \Tavaan\Persian\PersianString\PersianString();
+$ps->register();
+$ps->boot();
+check('PersianString state=booted', $ps->state() === 'booted');
+check('PersianString layer=0', $ps->layer() === 0);
+check('PersianString group=persian-first', $ps->group() === 'persian-first');
+check('PersianString phase=820', $ps->bootstrapPhase() === 820);
+check('normalize(كيك)=کیک (عربی→فارسی)', $ps->normalize('كيك') === 'کیک');
+check('normalize ي→ی', $ps->normalize('ي') === 'ی');
+check('normalize ك→ک', $ps->normalize('ك') === 'ک');
+check('normalize حذف کشیده (خـانه→خانه)', $ps->normalize('خـانه') === 'خانه');
+check('fixHalfSpace(خانه ها)=خانه‌ها (ZWNJ)', $ps->fixHalfSpace('خانه ها') === "خانه\u{200C}ها");
+check('fixHalfSpace(کتاب های) دارد ZWNJ', str_contains($ps->fixHalfSpace('کتاب های'), "\u{200C}"));
+check('cleanSpaces فشرده‌سازی', $ps->cleanSpaces('  سلام   دنیا  ') === 'سلام دنیا');
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
