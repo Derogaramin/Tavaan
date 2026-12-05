@@ -421,6 +421,42 @@ try {
 check('analyze ورودی غیر-PHP → StaticAnalyzerException', $threwSA);
 check('StaticAnalyzerException code=12001', (new \Tavaan\Exception\CodeQuality\StaticAnalyzerException('input', 'x'))->getCode() === 12001);
 
+echo "=== موتور Mock (#۸۷، testing) — spy/stub ===\n";
+$mk = new \Tavaan\Testing\Mock\Mock();
+$mk->register();
+$mk->boot();
+check('Mock state=booted', $mk->state() === 'booted');
+check('Mock layer=1', $mk->layer() === 1);
+check('Mock group=testing', $mk->group() === 'testing');
+check('Mock phase=1020', $mk->bootstrapPhase() === 1020);
+check('Mock غیرحیاتی', $mk->isVitalInSurvival() === false);
+// stub مقدار ثابت
+$d = $mk->createDouble();
+$d->stub('fetch', 42);
+check('stub بازگرداندن مقدار', $d->fetch() === 42);
+check('فراخوانی ثبت شد (wasCalled)', $d->wasCalled('fetch') === true);
+check('callCount=1', $d->callCount('fetch') === 1);
+// stub callable با آرگومان
+$d2 = $mk->createDouble();
+$d2->stubCallable('add', fn(int $a, int $b): int => $a + $b);
+check('stubCallable با آرگومان', $d2->add(3, 4) === 7);
+check('args ثبت شد', $d2->calls('add')[0] === [3, 4]);
+// حالت loose: متد بدون stub → null
+$d3 = $mk->createDouble();
+check('loose بدون stub → null', $d3->unknown() === null);
+// حالت strict: متد بدون stub → MockException
+$d4 = $mk->createDouble(true);
+$d4->stub('known', 'ok');
+check('strict با stub → ok', $d4->known() === 'ok');
+$threwMock = false;
+try {
+    $d4->unknown();
+} catch (\Tavaan\Exception\Testing\MockException $e) {
+    $threwMock = true;
+}
+check('strict بدون stub → MockException', $threwMock);
+check('MockException code=11002', (new \Tavaan\Exception\Testing\MockException('unknown', 'بدون stub'))->getCode() === 11002);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
