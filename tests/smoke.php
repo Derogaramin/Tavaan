@@ -355,6 +355,28 @@ check('mobile("09123456789") معتبر', $pv->mobile('09123456789') === true);
 check('mobile("+989123456789") معتبر', $pv->mobile('+989123456789') === true);
 check('mobile("0912345678") نامعتبر (کوتاه)', $pv->mobile('0912345678') === false);
 
+echo "=== موتور Test Runner (#۸۵، testing) — خود-ارجاعی ===\n";
+$tr = new \Tavaan\Testing\TestRunner\TestRunner();
+$tr->register();
+$tr->boot();
+check('TestRunner state=booted', $tr->state() === 'booted');
+check('TestRunner layer=1', $tr->layer() === 1);
+check('TestRunner group=testing', $tr->group() === 'testing');
+check('TestRunner phase=1000', $tr->bootstrapPhase() === 1000);
+check('TestRunner غیرحیاتی (isVitalInSurvival=false)', $tr->isVitalInSurvival() === false);
+// خود-ارجاعی: TestRunner با ادعاهای خودش تست می‌کند
+$tr->addTest('جمع-ساده', function () use ($tr) { $tr->assertEquals(4, 2 + 2); });
+$tr->addTest('شرط-درست', function () use ($tr) { $tr->assertTrue(1 + 1 === 2); });
+$tr->addTest('شکست-عمدی', function () use ($tr) { $tr->assertEquals(1, 2, 'برای سنجش مهار شکست'); });
+$tr->addTest('استثنای-خارج-از-ادعا', function () { throw new \RuntimeException('خطای ناخواسته'); });
+$r = $tr->run();
+check('TestRunner run pass=2', $r['pass'] === 2);
+check('TestRunner run fail=2', $r['fail'] === 2);
+check('TestRunner شکست‌ها ثبت شد (۲ مورد)', count($r['failures']) === 2);
+check('TestRunner شکست ادعا مهار شد', str_contains($r['failures'][0] . $r['failures'][1], 'شکست-عمدی'));
+check('TestRunner استثنای خارج از ادعا مهار شد', str_contains($r['failures'][0] . $r['failures'][1], 'استثنای-خارج-از-ادعا'));
+check('AssertionFailedException code=11001', (new \Tavaan\Exception\Testing\AssertionFailedException('assertTrue', 'x'))->getCode() === 11001);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";

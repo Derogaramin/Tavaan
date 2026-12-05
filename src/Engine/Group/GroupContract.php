@@ -28,6 +28,14 @@ interface GroupContract
     public const GROUP_SERVER = 'server';
     public const GROUP_PERSIAN_FIRST = 'persian-first';
     public const GROUP_VALIDATION = 'validation';
+    public const GROUP_TESTING = 'testing';
+    public const GROUP_CODE_QUALITY = 'code-quality';
+    public const GROUP_DEBUG = 'debug';
+    public const GROUP_LOCALIZATION = 'localization';
+    public const GROUP_DOMAIN = 'domain';
+    public const GROUP_TEMPLATE = 'template';
+    public const GROUP_INTEGRATION = 'integration';
+    public const GROUP_DEVOPS = 'devops';
 
     /** گروه موضوعی این موتور (یکی از ثابت‌های GROUP_*). */
     public function group(): string;
