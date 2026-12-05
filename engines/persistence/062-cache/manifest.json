@@ -1,0 +1,18 @@
+{
+  "id": "engine.cache",
+  "name": "Cache",
+  "persian_name": "حافظهٔ نهانی",
+  "contract": "CacheContract",
+  "number": 62,
+  "layer": 2,
+  "phase": 600,
+  "group": "persistence",
+  "profile": ["shared", "full"],
+  "survival": "vital",
+  "depends_on": ["engine.errorhandler"],
+  "swappable": true,
+  "min_implementations": 3,
+  "audit_doc_prefix": "DOC-ENG-CAH",
+  "audit_aspect_count": 17,
+  "version": "0.0.1"
+}

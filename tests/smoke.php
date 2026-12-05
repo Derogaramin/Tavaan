@@ -200,6 +200,58 @@ check('payload به شنونده رسید', $received === 'امین');
 $bus->dispatch('unknown.event');
 check('dispatch رویداد ناشناخته بی‌خطا', true);
 
+echo "=== موتور Cache (#۶۲، swappable، ۳ درایور) ===\n";
+$cacheMan = $reader->readById('engine.cache');
+check('Cache swappable manifest معتبر', $checker->isValid($cacheMan, $reader) === true);
+check('Cache min_implementations=3', $cacheMan->minImplementations === 3);
+check('Cache layer=2 (از مانیفست)', $cacheMan->layer === 2);
+
+// درایور Memory
+$mem = new \Tavaan\Cache\Cache\Cache(new \Tavaan\Cache\Driver\MemoryDriver());
+$mem->register();
+$mem->boot();
+check('Cache+Memory state=booted', $mem->state() === 'booted');
+check('Cache+Memory driver=memory', $mem->driver()->name() === 'memory');
+$mem->set('k1', 'v1');
+check('Memory set/get', $mem->get('k1') === 'v1');
+check('Memory has', $mem->has('k1') === true);
+$mem->delete('k1');
+check('Memory delete → has=false', $mem->has('k1') === false);
+$mem->set('expire', 'x', 1);
+check('Memory TTL پیش از انقضا has=true', $mem->has('expire') === true);
+sleep(1);
+check('Memory TTL پس از انقضا has=false', $mem->has('expire') === false);
+$mem->clear();
+check('Memory clear', $mem->has('k1') === false);
+
+// درایور File
+$cacheDir = sys_get_temp_dir() . '/tavaan_cache_' . bin2hex(random_bytes(4));
+$fileCache = new \Tavaan\Cache\Cache\Cache(new \Tavaan\Cache\Driver\FileDriver($cacheDir));
+$fileCache->register();
+$fileCache->boot();
+check('Cache+File driver=file', $fileCache->driver()->name() === 'file');
+$fileCache->set('user', ['name' => 'امین', 'id' => 42]);
+check('File set/get (array)', $fileCache->get('user')['name'] === 'امین');
+check('File has', $fileCache->has('user') === true);
+$fileCache->delete('user');
+check('File delete → has=false', $fileCache->has('user') === false);
+$fileCache->clear();
+
+// درایور APCu (مشروط به دسترس بودن)
+if (\Tavaan\Cache\Driver\APCuDriver::isAvailable()) {
+    $apcuCache = new \Tavaan\Cache\Cache\Cache(new \Tavaan\Cache\Driver\APCuDriver());
+    $apcuCache->register();
+    $apcuCache->boot();
+    check('Cache+APCu driver=apcu', $apcuCache->driver()->name() === 'apcu');
+    $apcuCache->set('ak', 'av', 10);
+    check('APCu set/get', $apcuCache->get('ak') === 'av');
+    check('APCu has', $apcuCache->has('ak') === true);
+    $apcuCache->delete('ak');
+    check('APCu delete → has=false', $apcuCache->has('ak') === false);
+} else {
+    echo "    (APCu غیرفعال؛ با -d apc.enable_cli=1 فعال شود)\n";
+}
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
