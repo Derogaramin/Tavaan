@@ -1,0 +1,25 @@
+# وابستگی بیرونی (ممنوع) — هیچ vendor/ نخواهد بود
+/vendor/
+composer.lock
+
+# خروجی build و cache
+/build/
+/cache/
+*.cache
+.preload*.php
+
+# خروجی اجرای تست بومی
+/tests/.results/
+/tests/.coverage/
+
+# IDE و OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*~
+
+# لاگ و محیط محلی
+*.log
+.env
+.env.local
