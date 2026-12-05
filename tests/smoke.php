@@ -547,6 +547,40 @@ check('extractPostalCode (فارسی)', $pa->extractPostalCode('کد ۱۲۳۴۵�
 check('extractPostalCode (none) → null', $pa->extractPostalCode('بدون کد') === null);
 check('PersianAddressException code=10003', (new \Tavaan\Exception\PersianFirst\PersianAddressException('province', 'x'))->getCode() === 10003);
 
+echo "=== موتور Code Style (#۹۰، code-quality) — تکمیل جفت کیفیت ===\n";
+$cs = new \Tavaan\CodeQuality\CodeStyle\CodeStyle();
+$cs->register();
+$cs->boot();
+check('CodeStyle state=booted', $cs->state() === 'booted');
+check('CodeStyle layer=2', $cs->layer() === 2);
+check('CodeStyle group=code-quality', $cs->group() === 'code-quality');
+check('CodeStyle phase=1050', $cs->bootstrapPhase() === 1050);
+check('CodeStyle غیرحیاتی', $cs->isVitalInSurvival() === false);
+$clean = "<?php\ndeclare(strict_types=1);\n\$x = 1;\n";
+check('analyze کد تمیز → ۰ نقض', $cs->analyze($clean)->count() === 0);
+$long = "<?php\n" . str_repeat('a', 130) . "\n";
+check('analyze خط بلند → long-line', $cs->analyze($long)->rules()[0] === 'long-line');
+check('analyze فاصلهٔ ته‌خطی → trailing-whitespace', $cs->analyze("abc \n")->rules()[0] === 'trailing-whitespace');
+check('analyze CRLF → crlf', $cs->analyze("abc\r\n")->rules()[0] === 'crlf');
+check('analyze بدون خط‌آخر → no-final-newline', $cs->analyze("<?php\n\$x=1;")->rules()[0] === 'no-final-newline');
+check('analyze تورفتگی تب → tab-indent', $cs->analyze("\t\$x = 1;\n")->rules()[0] === 'tab-indent');
+// اصلاح خودکار
+$messy = "<?php\r\n\t\$x = 1; \r\n";
+$fixed = $cs->fix($messy);
+check('fix → بازتحلیل ۰ نقض', $cs->analyze($fixed)->count() === 0);
+check('fix خط‌آخر اضافه شد', str_ends_with($fixed, "\n") === true);
+check('fix CRLF حذف شد', str_contains($fixed, "\r") === false);
+check('fix تب→فاصله', str_contains($fixed, "\t") === false);
+// ورودی خالی → استثنا
+$threwCs = false;
+try {
+    $cs->analyze('');
+} catch (\Tavaan\Exception\CodeQuality\CodeStyleException $e) {
+    $threwCs = true;
+}
+check('analyze ورودی خالی → CodeStyleException', $threwCs);
+check('CodeStyleException code=12002', (new \Tavaan\Exception\CodeQuality\CodeStyleException('input', 'x'))->getCode() === 12002);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
