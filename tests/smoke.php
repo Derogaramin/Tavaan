@@ -173,6 +173,33 @@ check('error با جایگزینی زمینه', str_contains($logContent, 'خط�
 check('debug فیلتر شد (minLevel=info)', !str_contains($logContent, 'فیلتر شود'));
 @unlink($logPath);
 
+echo "=== موتور EventBus (#۷۱، event) ===\n";
+$bus = new \Tavaan\Event\EventBus\EventBus();
+$bus->register();
+$bus->boot();
+check('EventBus state=booted', $bus->state() === 'booted');
+check('EventBus layer=2', $bus->layer() === 2);
+check('EventBus group=event', $bus->group() === 'event');
+check('EventBus phase=710', $bus->bootstrapPhase() === 710);
+check('EventBus acceptsDependency(1)=true', $bus->acceptsDependency(1) === true);
+check('EventBus acceptsDependency(2)=false', $bus->acceptsDependency(2) === false);
+
+$callCount = 0;
+$received = '';
+$bus->subscribe('user.created', function (mixed $payload) use (&$callCount, &$received): void {
+    $callCount++;
+    $received .= (string) $payload;
+});
+$bus->subscribe('user.created', function (mixed $payload) use (&$callCount): void {
+    $callCount++;
+});
+check('subscribe → ۲ شنونده', count($bus->listeners('user.created')) === 2);
+$bus->dispatch('user.created', 'امین');
+check('dispatch هر دو شنونده فراخوانی شد', $callCount === 2);
+check('payload به شنونده رسید', $received === 'امین');
+$bus->dispatch('unknown.event');
+check('dispatch رویداد ناشناخته بی‌خطا', true);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
