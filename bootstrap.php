@@ -37,4 +37,26 @@ $autoloader = new Tavaan\Kernel\Autoloader\Autoloader();
 $autoloader->register();
 $autoloader->boot();
 
-return $autoloader;
+// --- فاز ۲۰: Environment (بارگذاری از طریق بارگذار) ---
+$environment = new Tavaan\Kernel\Environment\Environment();
+$environment->register();
+$environment->boot();
+
+// --- فاز ۳۰: Config (تزریق Environment) ---
+$config = new Tavaan\Kernel\Config\Config($environment);
+$config->register();
+$config->boot();
+
+// --- فاز ۴۰: Container ---
+$container = new Tavaan\Kernel\Container\Container();
+$container->register();
+$container->boot();
+
+// ثبت موتورهای هسته در ظرف برای تحلیل بعدی
+$container->bind('engine.errorhandler', $errorHandler);
+$container->bind('engine.autoloader', $autoloader);
+$container->bind('engine.environment', $environment);
+$container->bind('engine.config', $config);
+$container->bind('engine.container', $container);
+
+return $container;
