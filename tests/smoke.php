@@ -252,6 +252,23 @@ if (\Tavaan\Cache\Driver\APCuDriver::isAvailable()) {
     echo "    (APCu غیرفعال؛ با -d apc.enable_cli=1 فعال شود)\n";
 }
 
+echo "=== موتور Clock (#۱۱۹، utility) ===\n";
+$clock = new \Tavaan\Utility\Clock\Clock();
+$clock->register();
+$clock->boot();
+check('Clock state=booted', $clock->state() === 'booted');
+check('Clock layer=0', $clock->layer() === 0);
+check('Clock group=utility', $clock->group() === 'utility');
+check('Clock phase=185', $clock->bootstrapPhase() === 185);
+check('Clock acceptsDependency=false (لایه ۰)', $clock->acceptsDependency(0) === false);
+check('Clock now() instanceof DateTimeImmutable', $clock->now() instanceof \DateTimeImmutable);
+$ts = $clock->timestamp();
+check('Clock timestamp() نزدیک به time()', abs($ts - time()) <= 2);
+
+$fixedClock = new \Tavaan\Utility\Clock\Clock(1735689600);
+check('Clock ثابت timestamp=1735689600', $fixedClock->timestamp() === 1735689600);
+check('Clock ثابت now()->getTimestamp همان', $fixedClock->now()->getTimestamp() === 1735689600);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
