@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/Derogaramin/Tavaan/blob/main/src/Manifest/schema.json",
+  "title": "Tavaan Component Manifest",
+  "description": "شمای مانیفست ماشین‌خوان هر جزء Tavaan (موتور/ماژول/پلاگین/سرویس/تم/کیت).",
+  "type": "object",
+  "required": ["id", "name", "persian_name", "contract", "number", "layer", "group", "profile", "survival", "version"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "شناسهٔ یکتای جزء، مثلاً engine.errorhandler"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "نام انگلیسی جزء"
+    },
+    "persian_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "نام فارسی جزء (برای خطا/لاگ/رابط)"
+    },
+    "contract": {
+      "type": "string",
+      "minLength": 1,
+      "description": "قرارداد مبنا، مثلاً EngineContract"
+    },
+    "number": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "شمارهٔ ترتیبی درون گروه"
+    },
+    "layer": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "لایهٔ سازمانی (۰: بدون‌وابستگی، ۳: هماهنگ‌کننده‌ها)"
+    },
+    "phase": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "فاز بوت؛ برای سرویس‌ها غایب یا null (ADR-009 طراحی)"
+    },
+    "group": {
+      "type": "string",
+      "minLength": 1,
+      "description": "گروه موضوعی (یکی از ۲۳ گروه)"
+    },
+    "profile": {
+      "type": "array",
+      "items": {"type": "string", "enum": ["shared", "full"]},
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "پروفایل‌های اجرایی مجاز"
+    },
+    "survival": {
+      "type": "string",
+      "enum": ["vital", "non-vital"],
+      "description": "وضعیت بقا در خاموش‌سازی اضطراری"
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {"type": "string"},
+      "uniqueItems": true,
+      "description": "شناسهٔ اجزای وابسته (داخلی)"
+    },
+    "swappable": {
+      "type": "boolean",
+      "description": "ثابت (false) یا قابل‌تعویض (true)"
+    },
+    "min_implementations": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "حداقل پیاده‌سازی برای پذیرش (۲ برای قابل‌تعویض)"
+    },
+    "audit_doc_prefix": {
+      "type": "string",
+      "description": "پیشوند شناسهٔ سند ممیزی، مثلاً DOC-ENG-ERR"
+    },
+    "audit_aspect_count": {
+      "type": "integer",
+      "const": 17,
+      "description": "تعداد جنبه‌های ممیزی (همواره ۱۷)"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "نسخهٔ SemVer جزء (ADR-002)"
+    }
+  }
+}
