@@ -299,6 +299,31 @@ try {
 check('toJalali ماه نامعتبر → PersianDateException', $threwPD);
 check('PersianDateException code=10001', (new \Tavaan\Exception\PersianFirst\PersianDateException('month', '13'))->getCode() === 10001);
 
+echo "=== موتور Persian Number (#۷۸، persian-first) ===\n";
+$pn = new \Tavaan\Persian\PersianNumber\PersianNumber();
+$pn->register();
+$pn->boot();
+check('PersianNumber state=booted', $pn->state() === 'booted');
+check('PersianNumber layer=0', $pn->layer() === 0);
+check('PersianNumber group=persian-first', $pn->group() === 'persian-first');
+check('PersianNumber phase=810', $pn->bootstrapPhase() === 810);
+check('toPersianDigits("123")=۱۲۳', $pn->toPersianDigits('123') === '۱۲۳');
+check('toEnglishDigits("۱۲۳")=123', $pn->toEnglishDigits('۱۲۳') === '123');
+check('toEnglishDigits ارقام عربی ٤٥٦=456', $pn->toEnglishDigits('٤٥٦') === '456');
+check('toPersianDigits ارقام عربی ٤٥=۴۵', $pn->toPersianDigits('٤٥') === '۴۵');
+check('round-trip ارقام 9876543210', $pn->toEnglishDigits($pn->toPersianDigits('9876543210')) === '9876543210');
+check('format(1234567,0)=۱٬۲۳۴٬۵۶۷', $pn->format(1234567, 0) === '۱٬۲۳۴٬۵۶۷');
+check('format(0,0)=۰', $pn->format(0, 0) === '۰');
+check('parseInt("۱۲۳۴۵")=12345', $pn->parseInt('۱۲۳۴۵') === 12345);
+$threwPN = false;
+try {
+    $pn->parseInt('abc');
+} catch (\Tavaan\Exception\PersianFirst\PersianNumberException $e) {
+    $threwPN = true;
+}
+check('parseInt بی‌رقم → PersianNumberException', $threwPN);
+check('PersianNumberException code=10002', (new \Tavaan\Exception\PersianFirst\PersianNumberException('input', 'x'))->getCode() === 10002);
+
 echo "\n=== خلاصه: {$pass} پاسخ، {$fail} شکست ===\n";
 if ($fail > 0) {
     echo "شکست‌ها: " . implode('، ', $failures) . "\n";
